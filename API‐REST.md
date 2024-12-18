@@ -70,4 +70,16 @@ Al realizar la petición esta variable cambiará a otro valor, pero siempre ser�
 Pueden existir gran tipo de errores, ya sea por no encontrar la URL pedida o una vez encontrada otro tipo de errores.
 
 ### 2.2. GET
+Para realizar una petición de tipo GET deberemos encontrar el servidor web mediante la URL dada ```http.begin(url)```
+Una vez encontrada, haremos la petición GET con ```httpResponseCode = http.GET();``` y obtendremos nuestro dato con ```payload = http.getString();```
+
+Si todo ha funcionado correctamente, ```httpResponseCode``` será positivo.
 ### 2.3. POST
+Para realizar una petición de tipo POST deberemos encontrar el servidor web mediante la URL dada ```http.begin(url)```
+Una vez encontrada, deberemos decir al servidor el tipo de dato que vamos a subir.
+Con la siguiente cabecera diremos que el mensaje enviado es de tipo JSON ```http.addHeader("Content-Type", "application/json");```
+
+Haremos la petición POST con ```httpResponseCode = http.POST(mensaje_a_enviar);```.
+A veces al realizar una petición POST, el servidor envía un dato de respuesta. Obtendremos nuestro dato con ```payload = http.getString();```
+
+Si todo ha funcionado correctamente, ```httpResponseCode``` será positivo.
