@@ -11,7 +11,7 @@ flowchart LR
 ## 2. Programación
 Todos los códigos que comentaremos a partir de ahora están subidos en [este directorio](https://github.com/IvanCS-Chenfu/ESP32/blob/main/API-REST/Peticiones_GET_POST/Peticiones_GET_POST.ino)
 Utilizaremos siempre estas dos librerías
-```c
+```ino
 #include <WiFi.h>
 #include <HTTPClient.h>
 ```
