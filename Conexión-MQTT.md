@@ -17,9 +17,35 @@ Utilizaremos siempre estas dos librerías (la librería ```<ArduinoJson.h>``` no
 ```
 
 ### 2.1. Común
-Para el uso de API-REST y acceder a un servidor web, lo primero que deberemos hacer es conectarnos a internet. Para conseguirlo está la explicación completa en [este enlace](https://github.com/IvanCS-Chenfu/ESP32/wiki/WIFI).
+Para el uso de la comunicación MQTT lo primero que deberemos hacer es conectarnos a internet. Para conseguirlo está la explicación completa en [este enlace](https://github.com/IvanCS-Chenfu/ESP32/wiki/WIFI).
 
-Hablaremos de como realizar la conexión en los siguientes apartados. En dicho apartado hablaremos de los casos que existen cuando hay un error en la conexión.
+Hablaremos de  la publicación y subscripción de datos en los siguientes apartados. En dicho apartado hablaremos de la configuración inicial antes de poder usar MQTT. 
+Antes de nada necesitaremos un servidor MQTT por el cual se estén transmitiendo los datos.
+```c
+const char* mqttServer = "broker.hivemq.com"; // Cambia el servidor si es necesario
+const int mqttPort = 1883;
+const char* mqttUser = ""; // No se necesita usuario para brokers públicos
+const char* mqttPassword = "";
+```
+
+También será necesario crear un objeto para controlar las acciones de nuestra ESP32 como cliente del servidor MQTT
+```c
+WiFiClient espClient;
+PubSubClient client(espClient);   // "client" es el objeto que controla las acciones del cliente (Mi ESP32) MQTT
+```
+
+Ahora escribiremos los nombres de los tópicos a los que queremos suscribirlos y en los que queremos publicar
+````c
+const char* topicPub1 = "topic/send1";
+const char* topicPub2 = "topic/send2";
+const char* topicSub1 = "topic/receive1";
+const char* topicSub2 = "topic/receive2";
+```
+
+En la función "setup" elegiremos cual es el 
+Y finalmente llamaremos a la función ```conectarMQTT();``` la cual hará que nuestra ESP32 se conecte con el servidor MQTT para poder utilizar los tópicos.
+
+
 Aunque nos hayamos conectado a internet, es probable que puedan existir varios errores al intentar realizar una petición a una URL dada. Para ello crearemos la siguiente variable ```int httpResponseCode = -1;```, la cual tendrá un valor positivo si la conexión se ha realizado correctamente.
 
 Al realizar la petición esta variable cambiará a otro valor, pero siempre será negativo cuando exista un error.
