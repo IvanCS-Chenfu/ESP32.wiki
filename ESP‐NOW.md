@@ -160,7 +160,7 @@ esp_now_register_recv_cb(onDataRecv);
 ```
 
 La función Callback es la siguiente:
-```
+```c
 void onDataRecv(const uint8_t *mac_addr, const uint8_t *data, int len)
 {
   memcpy(&datosRecibidos, data, sizeof(datosRecibidos));
