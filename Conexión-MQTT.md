@@ -1,20 +1,19 @@
 # HABLANDO DE MQTT
 ## 1. ¿Que es?
-API-REST es un proceso para realizar peticiones a un servidor web y obtener y/o subir datos a él. En este tutorial veremos las peticiones tipo GET (obtener datos del servidor) y peticiones tipo POST (subir datos al servidor).
+MQTT es un proceso de comunicación muy parecido a ROS. Un programa publica en un tópico un tipo de dato. Todo programa que esté suscrito a ese tópico podrá obtener dicho dato y trabajar con él.
 
 ```mermaid
 flowchart LR
-   ESP1 -- Petición POST--> Servidor
-   ESP2 -- Petición GET--> Servidor
-   Servidor-- Respuesta--> ESP2
+   ESP_Publicador -- Tópico1--> ESP_Suscriptor_Publicador -- Tópico2--> ESP_Suscriptor
 ```
 
 ## 2. Programación
-El código que comentaremos es el obtenido al pulsar [este enlace](https://github.com/IvanCS-Chenfu/ESP32/blob/main/API-REST/Peticiones_GET_POST/Peticiones_GET_POST.ino).
-Utilizaremos siempre estas dos librerías
+Todos los códigos que comentaremos a partir de ahora están subidos en [este directorio](https://github.com/IvanCS-Chenfu/ESP32/tree/main/MQTT).
+Utilizaremos siempre estas dos librerías (la librería ```<ArduinoJson.h>``` no es obligatoria, pero los mensajes JSON son muy utilizados)
 ```c
 #include <WiFi.h>
-#include <HTTPClient.h>
+#include <PubSubClient.h>
+#include <ArduinoJson.h>
 ```
 
 ### 2.1. Común
