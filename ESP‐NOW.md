@@ -41,8 +41,8 @@ Para enviar un mensaje necesitaremos una estructura de caracteres en la cual gua
 ```c
 typedef struct
 {
-  char mensaje[32];  // Mensaje que se enviará
-  int contador;      // Ejemplo de otro dato que quieras enviar
+  char mensaje[32];
+  int contador;
 } mensaje_t;
 
 mensaje_t datosEnviar;
@@ -75,9 +75,9 @@ void configurarPeer(const uint8_t *mac)
 ```
 - En el "setup" llamamos a la función 3 veces dandole las direcciones MAC como argumento.
 ```c
-  configurarPeer(macESP1);
-  configurarPeer(macESP2);
-  configurarPeer(macESP3);
+configurarPeer(macESP1);
+configurarPeer(macESP2);
+configurarPeer(macESP3);
 ```
 - Cada vez que nuestra ESP32 envíe un mensaje, el receptor devolverá un mensaje diciendo si la transmisión de información ha sido buena o mala. La función Callback se llamará siempre que le receptor envíe dicho mensaje.
 ```c
@@ -115,12 +115,65 @@ void enviarDatos(const uint8_t *mac)
 ```
 - La función es llamada de esta manera
 ```c
-  strcpy(datosEnviar.mensaje, "Hola ESP-NOW!");
-  contador++;
-  datosEnviar.contador = contador;
+strcpy(datosEnviar.mensaje, "Hola ESP-NOW!");
+contador++;
+datosEnviar.contador = contador;
 
-  enviarDatos(macESP1);
-  enviarDatos(macESP2);
-  enviarDatos(macESP3);
+enviarDatos(macESP1);
+enviarDatos(macESP2);
+enviarDatos(macESP3);
 ```
+
 ### 2.2. Receptor
+En este apartado hablaremos de como recibir un mensaje por ESP-NOW
+```mermaid
+graph TD;
+    ESP1-->MiESP;
+    ESP[...]-->MiESP;
+    ESPn-->MiESP;
+```
+El código completo que vamos a comentar se encuentra pinchando [este enlace](https://github.com/IvanCS-Chenfu/ESP32/blob/main/ESP-NOW/Receptor/Receptor_Uno.ino).
+
+Una vez puesta las librerías, para obtener el mensaje que nos han enviado necesitaremos una estructura igual a la del emisor en la cual guardar nuestro mensaje.
+```c
+typedef struct
+{
+  char mensaje[32];
+  int contador;
+} mensaje_t;
+
+mensaje_t datosRecibidos;
+```
+
+En la función "setup", tras configurar el wifi con ```WiFi.mode(WIFI_STA);``` podremos inicializar ESP-NOW de la siguiente forma:
+```c
+if (esp_now_init() != ESP_OK)
+  {
+    Serial.println("Error al inicializar ESP-NOW");
+    return;
+  }
+```
+
+No hay que realizar la conexión Peer2Peer en el receptor. Quitando lo anterior solo es necesario elegir la función Callback. Esta función se llamará siempre que alguna de las ESP32 nos envíe un mensaje por ESP-NOW.
+```c
+esp_now_register_recv_cb(onDataRecv);
+```
+
+La función Callback es la siguiente:
+```
+void onDataRecv(const uint8_t *mac_addr, const uint8_t *data, int len)
+{
+  memcpy(&datosRecibidos, data, sizeof(datosRecibidos));
+
+  Serial.print("Mensaje recibido: ");
+  Serial.println(datosRecibidos.mensaje);
+
+  Serial.print("Desde la MAC: ");
+  for (int i = 0; i < 6; i++)
+  {
+    Serial.printf("%02X", mac_addr[i]);
+    if (i < 5) Serial.print(":");
+  }
+  Serial.println();
+}
+```
