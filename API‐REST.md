@@ -8,8 +8,9 @@ flowchart LR
    ESP2 -- Petición GET--> Servidor
    Servidor-- Respuesta--> ESP2
 ```
+
 ## 2. Programación
-Todos los códigos que comentaremos a partir de ahora están subidos en [este directorio](https://github.com/IvanCS-Chenfu/ESP32/blob/main/API-REST/Peticiones_GET_POST/Peticiones_GET_POST.ino)
+El código que comentaremos es el obtenido al pulsar [este enlace](https://github.com/IvanCS-Chenfu/ESP32/blob/main/API-REST/Peticiones_GET_POST/Peticiones_GET_POST.ino)
 Utilizaremos siempre estas dos librerías
 ```c
 #include <WiFi.h>
@@ -17,6 +18,7 @@ Utilizaremos siempre estas dos librerías
 ```
 
 ### 2.1. Común
+Para el uso de API-REST y acceder a un servidor web, lo primero que deberemos hacer es conectarnos a internet. Para conseguirlo está la explicación completa en [este enlace](https://github.com/IvanCS-Chenfu/ESP32/wiki/WIFI).
 
 ### 2.2. GET
 ### 2.3. POST
