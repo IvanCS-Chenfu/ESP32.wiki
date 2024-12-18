@@ -10,14 +10,14 @@ Siempre que nos queramos conectar a internet via WiFi utilizaremos la siguiente 
 ```
 
 Una vez implementada la librería, lo primero que deberemos escribir es el usuario y la contraseña de la red WiFi a la que nos queremos conectar
-```
+```c
 const char* ssid = "Usuario";
 const char* password = "Contraseña";
 ```
 
 Cuando intentamos conectarnos a internet utilizando ```WiFi.begin(ssid, password);``` tendremos dos opciones, o conectarnos con éxitio o tener un error.
-Debido a esto, en la función "setup" tendremos el siguiente bucle, el cual hará que el programa no avance hasta que la conexión se haya realizado
-```
+Debido a esto, en la función "setup" tendremos el siguiente bucle, el cual hará que el programa no avance hasta que la conexión se haya realizado.
+```c
 int intentos = 0;
 
     while (WiFi.status() != WL_CONNECTED)
@@ -54,5 +54,8 @@ int intentos = 0;
         }
     }
 ```
-Dependiendo del tipo de error que obtengamos al intentar conectarnos nos mostrará en pantalla dicho error. El programa bucle tiene un contador el cual, si tarda más de 10 segundos en intentar conectarse, se desconecta y vuelve a intentar otra nueva conexión.
+
+Dependiendo del tipo de error que obtengamos al intentar conectarnos nos mostrará en pantalla dicho error. El programa bucle tiene un contador el cual, si tarda más de 10 segundos en intentar conectarse, se desconecta y vuelve a intentar otra nueva conexión. 
+
+Una vez conectado podremos utilizar nuestra conexión a internet para lo que queramos.
 
