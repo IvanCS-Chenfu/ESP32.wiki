@@ -3,7 +3,7 @@
 La placa ESP32 es capaz de conectarse a un router WIFI con el fin de conectarse a internet. Esto es muy útil en muchísimas aplicaciones.
 
 ## 2. Conexión
-El código que comentaremos es el obtenido al pulsar [este enlace](https://github.com/IvanCS-Chenfu/ESP32/blob/main/WiFi_Bluetooth/Conecta_Wifi/Conecta_Wifi.ino)
+El código que comentaremos es el obtenido al pulsar [este enlace](https://github.com/IvanCS-Chenfu/ESP32/blob/main/WiFi_Bluetooth/Conecta_Wifi/Conecta_Wifi.ino).
 Siempre que nos queramos conectar a internet via WiFi utilizaremos la siguiente librería.
 ```c
 #include <WiFi.h>
