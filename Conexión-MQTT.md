@@ -35,76 +35,166 @@ PubSubClient client(espClient);   // "client" es el objeto que controla las acci
 ```
 
 Ahora escribiremos los nombres de los tópicos a los que queremos suscribirlos y en los que queremos publicar
-````c
+```c
 const char* topicPub1 = "topic/send1";
 const char* topicPub2 = "topic/send2";
 const char* topicSub1 = "topic/receive1";
 const char* topicSub2 = "topic/receive2";
 ```
 
-En la función "setup" elegiremos cual es el 
+En la función "setup" elegiremos cual es el servidor y el puerto que vamos a utilzar, a parte del tamaño en bytes del buffer de los tópicos
+```c
+client.setServer(mqttServer, mqttPort);
+mqtt_client.setBufferSize(512);    
+```
+
 Y finalmente llamaremos a la función ```conectarMQTT();``` la cual hará que nuestra ESP32 se conecte con el servidor MQTT para poder utilizar los tópicos.
 
-
-Aunque nos hayamos conectado a internet, es probable que puedan existir varios errores al intentar realizar una petición a una URL dada. Para ello crearemos la siguiente variable ```int httpResponseCode = -1;```, la cual tendrá un valor positivo si la conexión se ha realizado correctamente.
-
-Al realizar la petición esta variable cambiará a otro valor, pero siempre será negativo cuando exista un error.
-
-```c
-  if (http.begin(url))
-  { 
-    // Las peticiones se hacen aqui
-
-    if (httpResponseCode > 0)
+void conectarMQTT()
+{
+  while (!client.connected()) 
+  {
+    Serial.println("Conectando al servidor MQTT...");
+    if (client.connect("ESP32Client", mqttUser, mqttPassword)) // ¿"ESP32Client" es el ID de la Placa? (se saca con ESP.getEfiseMac())
     {
-      // Esto ocurre cuando la petición ha sido exitosa
+      Serial.println("Conectado al servidor MQTT");
     }
     else
     {
-      switch (httpResponseCode)
+      Serial.print("Error de conexión MQTT: ");
+      int errorerrorCode Code = client.state();
+      switch (errorCode)
       {
-        case HTTPC_ERROR_CONNECTION_REFUSED:
-          Serial.println("Error: Conexión rechazada.");
+        case MQTT_CONNECTION_TIMEOUT:
+          Serial.println("Timeout de conexión");
           break;
-        case HTTPC_ERROR_SEND_HEADER_FAILED:
-          Serial.println("Error: Fallo al enviar cabeceras.");
+        case MQTT_CONNECTION_LOST:
+          Serial.println("Conexión perdida");
           break;
-        case HTTPC_ERROR_SEND_PAYLOAD_FAILED:
-          Serial.println("Error: Fallo al enviar datos.");
+        case MQTT_CONNECT_FAILED:
+          Serial.println("Fallo en la conexión");
           break;
-        case HTTPC_ERROR_NOT_CONNECTED:
-          Serial.println("Error: No conectado al servidor.");
+        case MQTT_DISCONNECTED:
+          Serial.println("Desconectado del servidor");
           break;
-        case HTTPC_ERROR_READ_TIMEOUT:
-          Serial.println("Error: Tiempo de espera agotado.");
+        case MQTT_BAD_PROTOCOL:
+          Serial.println("Protocolo no soportado");
+          break;
+        case MQTT_BAD_CLIENT_ID:
+          Serial.println("ID de cliente no válido");
+          break;
+        case MQTT_BAD_CREDENTIALS:
+          Serial.println("Credenciales incorrectas");
+          break;
+        case MQTT_UNAVAILABLE:
+          Serial.println("Servidor no disponible");
+          break;
+        case MQTT_UNSUPPORTED_VERSION:
+          Serial.println("Versión no soportada");
+          break;
+        case MQTT_PAYLOAD_TOO_LARGE:
+          Serial.println("Payload demasiado grande");
           break;
         default:
-          Serial.println("Error: Código desconocido.");
-          break;
+          Serial.println("Error desconocido");
       }
+      delay(5000); // Reintento tras 5 segundos
     }
   }
-  else
-  {
-    Serial.println("Error: No se pudo conectar a la URL proporcionada.");
-    return -3; // Código de error para fallo de conexión
-  }
-  http.end(); 
+}
+
+Aunque nos hayamos conectado a internet, es probable que puedan existir varios errores al intentar conectarnos con el servidor MQTT. Para ello crearemos la siguiente variable ```int errorCode = client.state();```, la cual nos dirá el tipo de error por el cual no se ha realizado la conexión con el servidor MQTT.
+Al realizar la petición esta variable cambiará a otro valor, pero siempre será negativo cuando exista un error.
+Con el comando ```client.connect("ESP32Client", mqttUser, mqttPassword)``` intentaremos conectarnos al servidor cada 5 segundos.
+
+En la función "loop" será necesario poner ```client.loop();``` para que poder realizar la transmisión de datos mediante MQTT.
+
+### 2.2. Publicador
+Para publicar mensajes es común (pero no necesario) utilizar una función. Como se ha dicho anteriormente, la transmisión de datos por MQTT se suele hacer con datos tipo JSON. En nuestro código hemos llamado a la siguiente función ```publicarJSON(topicPub1, "mensaje1", 123);``` la cual realiza lo siguiente:
+
+```c
+void publicarJSON(const char* topic, const char* key, int value)
+{
+  JsonDocument doc;
+  doc[key] = value;
+
+  char jsonBuffer[200];       // Se puede poner un string
+  serializeJson(doc, jsonBuffer);
+
+  client.publish(topic, jsonBuffer);
+  Serial.print("Publicado en ");
+  Serial.print(topic);
+  Serial.print(": ");
+  Serial.println(jsonBuffer);
+}
 ```
 
-Pueden existir gran tipo de errores, ya sea por no encontrar la URL pedida o una vez encontrada otro tipo de errores.
+Con el comando ```client.publish(topic, jsonBuffer);``` publica el dato "jsonBuffer" en el tópico "topic".
 
-### 2.2. GET
-Para realizar una petición de tipo GET deberemos encontrar el servidor web mediante la URL dada ```http.begin(url)```
-Una vez encontrada, haremos la petición GET con ```httpResponseCode = http.GET();``` y obtendremos nuestro dato con ```payload = http.getString();```
+### 2.3. Subscritpor
+Para suscribirse a un tópico hay que hacer un par de cosas más.
+En la función "setup" hay que añadir dos cosas:
+- Elegiremos los tópicos a los que nos queremos suscribir
+```c
+client.subscribe(topicSub1);
+client.subscribe(topicSub2);
+```
+- Elegiremos la función Callback, la cual se llamará siempre que haya algún dato nuevo en algún tópico
+```c
+client.setCallback(callbackMQTT);
+```
 
-Si todo ha funcionado correctamente, ```httpResponseCode``` será positivo.
-### 2.3. POST
-Para realizar una petición de tipo POST deberemos encontrar el servidor web mediante la URL dada ```http.begin(url)```
-Una vez encontrada, deberemos decir al servidor el tipo de dato que vamos a subir.
-Con la siguiente cabecera diremos que el mensaje enviado es de tipo JSON ```http.addHeader("Content-Type", "application/json");```
+Se utilizará la misma función Callback para todos los tópicos a los que estamos suscritos.
+```c
+void callbackMQTT(char* topic, byte* payload, unsigned int length)
+{
+  Serial.print("Mensaje recibido en tópico: ");
+  Serial.println(topic);
 
-Haremos la petición POST con ```httpResponseCode = http.POST(mensaje_a_enviar);```.
-A veces al realizar una petición POST, el servidor envía un dato de respuesta. Obtendremos nuestro dato con ```payload = http.getString();```
+  String mensaje=String(std::string((char*) payload,length).c_str());
 
-Si todo ha funcionado correctamente, ```httpResponseCode``` será positivo.
+  Serial.print("Mensaje JSON recibido: ");
+  Serial.println(mensaje);
+
+  // Procesar JSON
+  JsonDocument doc;
+  DeserializationError error = deserializeJson(doc, mensaje);
+
+  if (error) 
+  {
+    Serial.print("Error al parsear JSON: ");
+    Serial.println(error.c_str());
+    return;
+  }
+
+  if (String(topic) == topicSub1)
+  {
+    int valor1 = doc["clave1"] | 0;
+    Serial.print("Valor recibido en tópico 1: ");
+    Serial.println(valor1);
+  }
+  else if (String(topic) == topicSub2)
+  {
+    int valor2 = doc["clave2"] | 0;
+    Serial.print("Valor recibido en tópico 2: ");
+    Serial.println(valor2);
+  }
+}
+```
+
+En esta función, la variable "mensaje" será un string con nuestros datos obtenidos, el cual habrá que deserializar para poder obtener los datos de forma adecuada.
+Como se llama a la misma función para todos los tópicos, la forma que se utiliza para elegir que hacer con el dato obtenido dependiendo del tópico que nos haya dado el dato es la siguiente
+```c
+if (String(topic) == topicSub1)
+  {
+    int valor1 = doc["clave1"] | 0;
+    Serial.print("Valor recibido en tópico 1: ");
+    Serial.println(valor1);
+  }
+  else if (String(topic) == topicSub2)
+  {
+    int valor2 = doc["clave2"] | 0;
+    Serial.print("Valor recibido en tópico 2: ");
+    Serial.println(valor2);
+  }
+```
