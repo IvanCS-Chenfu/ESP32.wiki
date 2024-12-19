@@ -50,6 +50,7 @@ mqtt_client.setBufferSize(512);
 
 Y finalmente llamaremos a la función ```conectarMQTT();``` la cual hará que nuestra ESP32 se conecte con el servidor MQTT para poder utilizar los tópicos.
 
+```c
 void conectarMQTT()
 {
   while (!client.connected()) 
@@ -102,6 +103,7 @@ void conectarMQTT()
     }
   }
 }
+```
 
 Aunque nos hayamos conectado a internet, es probable que puedan existir varios errores al intentar conectarnos con el servidor MQTT. Para ello crearemos la siguiente variable ```int errorCode = client.state();```, la cual nos dirá el tipo de error por el cual no se ha realizado la conexión con el servidor MQTT.
 Al realizar la petición esta variable cambiará a otro valor, pero siempre será negativo cuando exista un error.
